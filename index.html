@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hello</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;400&family=JetBrains+Mono:wght@300&family=Playfair+Display:ital@1&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #nebula {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 15% 25%, rgba(0, 122, 255, 0.1) 0%, transparent 45%), #050505;
+            z-index: -2;
+            filter: blur(50px);
+        }
+
+        /* Message Container */
+        #message-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 85%;
+            text-align: center;
+        }
+
+        .sentence {
+            font-size: 19px;
+            font-weight: 200;
+            line-height: 1.7;
+            position: absolute;
+            opacity: 0;
+            filter: blur(8px);
+            transition: opacity 2.5s ease, filter 2.5s ease;
+        }
+
+        .active { opacity: 1; filter: blur(0px); }
+
+        /* Loader */
+        #loader-container {
+            width: 220px;
+            margin-bottom: 120px;
+            text-align: center;
+            transition: opacity 1s ease;
+        }
+
+        .progress-track { width: 100%; height: 1px; background: rgba(255, 255, 255, 0.1); margin-bottom: 12px; }
+        #progress-bar { width: 0%; height: 100%; background: #fff; transition: width 1s ease-out; }
+        #percent { font-size: 9px; letter-spacing: 3px; opacity: 0.3; text-transform: uppercase; }
+
+        /* Final Error UI */
+        #final-ui {
+            display: none;
+            text-align: center;
+        }
+
+        .error-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: #ff453a;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            animation: flicker 0.2s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .instruction-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 26px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 40px;
+        }
+
+        .connect-btn {
+            text-decoration: none;
+            color: #fff;
+            font-size: 11px;
+            letter-spacing: 6px;
+            padding: 18px 45px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: 0.4s;
+            display: inline-block;
+        }
+
+        .connect-btn:active { background: #fff; color: #000; }
+    </style>
+</head>
+<body>
+
+    <div id="nebula"></div>
+
+    <div id="message-box">
+        <div id="text-target"></div>
+        
+        <div id="final-ui">
+            <h2 class="error-text">[ ERROR: NETWORK_DISCONNECT ]</h2>
+            <p class="instruction-text">Connect to Internet</p>
+            <a href="https://yazu5.github.io/pldt/" class="connect-btn">CONNECT</a>
+        </div>
+    </div>
+
+    <div id="loader-container">
+        <div class="progress-track"><div id="progress-bar"></div></div>
+        <div id="percent">0%</div>
+    </div>
+
+    <script>
+        const sentences = [
+            "Merry Christmas, Yxzanie.",
+            "I've been thinking about kung gaano ako kasaya na nakilala kita.",
+            "Our friendship is something I truly treasure.",
+            "I want you to know how much I appreciate you.",
+            "Life can be overwhelming sometimes, I know.",
+            "But please, never forget to prioritize yourself.",
+            "Be kind to yourself, the way you are kind to others.",
+            "Don't carry the weight of the world alone.",
+            "I want to wish you the best of health above all else.",
+            "You deserve a heart that is light and at peace.",
+            "Remember that even in the darkest nights...",
+            "You are never, ever alone in this journey.",
+            "I am always right here, just a message away.",
+            "Thank you for being such a wonderful friend.",
+            "My wish for you this 2026 is strength and joy.",
+            "Always choose what makes your soul breathe.",
+            "I'm here to listen, to stay, and to support you.",
+            "May this Christmas be as beautiful as your heart.",
+            "I'm so lucky to have you in my life.",
+            "Merry Christmas. Establishing secure connection..."
+        ];
+
+        const target = document.getElementById('text-target');
+        const progressBar = document.getElementById('progress-bar');
+        const percentLabel = document.getElementById('percent');
+
+        let idx = 0;
+
+        function show() {
+            if (idx < sentences.length) {
+                const el = document.createElement('div');
+                el.className = 'sentence';
+                el.innerText = sentences[idx];
+                target.appendChild(el);
+
+                const p = Math.floor(((idx + 1) / sentences.length) * 100);
+                progressBar.style.width = p + '%';
+                percentLabel.innerText = `${p}%`;
+
+                setTimeout(() => el.classList.add('active'), 100);
+
+                setTimeout(() => {
+                    el.classList.remove('active');
+                    setTimeout(() => {
+                        el.remove();
+                        idx++;
+                        show();
+                    }, 2000);
+                }, 4000);
+            } else {
+                // All sentences done. Fade out loader.
+                document.getElementById('loader-container').style.opacity = '0';
+                
+                // 5-SECOND DELAY (The suspense part)
+                setTimeout(() => {
+                    document.getElementById('final-ui').style.display = 'block';
+                    // Subtle glitch effect on entry
+                    document.body.style.backgroundColor = "#1a0000";
+                    setTimeout(() => document.body.style.backgroundColor = "#000", 100);
+                }, 5000); 
+            }
+        }
+
+        window.onload = show;
+    </script>
+</body>
+</html>
